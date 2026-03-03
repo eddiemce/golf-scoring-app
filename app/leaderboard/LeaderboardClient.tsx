@@ -47,7 +47,7 @@ export default function LeaderboardTVClient() {
   return (
     <div className="mx-auto max-w-screen-lg p-6">
       <h1 className="text-4xl font-extrabold mb-4">Leaderboard</h1>
-      <div className="grid grid-cols-2 gap-3">
+      <div className="flex flex-col gap-3">
         {rows.map((r, i) => (
           <div key={r.player_id} className="flex items-center justify-between bg-white p-4 rounded shadow text-2xl">
             <div className="flex items-center gap-4">
