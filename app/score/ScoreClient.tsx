@@ -26,8 +26,6 @@ type TeeRow = {
 
 type ScoreMap = { [playerId: string]: { [hole: number]: number | undefined } };
 
-const DEFAULT_STROKES = 5;
-
 export default function ScoreClient() {
   const sp = useSearchParams();
   const competitionId = sp.get("competition_id");
@@ -98,6 +96,11 @@ export default function ScoreClient() {
     })();
   }, [competitionId]);
 
+  // Helper: default strokes = par + 1 for current hole (fallback 5 if unknown)
+  function getDefaultStrokesForCurrentHole(): number {
+    return holePar != null ? holePar + 1 : 5;
+  }
+
   // Navigation
   function nextHole() {
     setCurrentHole((h) => (h % 18) + 1);
@@ -121,7 +124,8 @@ export default function ScoreClient() {
   // + / –
   function adjustStroke(playerId: string, delta: number) {
     const current = scores[playerId]?.[currentHole];
-    const next = Math.max(1, (current ?? DEFAULT_STROKES) + delta);
+    const base = current ?? getDefaultStrokesForCurrentHole();
+    const next = Math.max(1, base + delta);
 
     setScores((prev) => ({
       ...prev,
@@ -140,7 +144,7 @@ export default function ScoreClient() {
       const val = scores[p.id]?.[currentHole];
       return {
         player_id: p.id,
-        strokes: val ?? DEFAULT_STROKES,
+        strokes: val ?? getDefaultStrokesForCurrentHole(),
       };
     });
 
@@ -297,7 +301,8 @@ function getStablefordPoints(nett: number | null): number {
       {/* Player Rows with Stableford Preview */}
       <div className="space-y-2">
         {players.map((p) => {
-          const strokes = scores[p.id]?.[currentHole] ?? DEFAULT_STROKES;
+          const strokes =
+            scores[p.id]?.[currentHole] ?? getDefaultStrokesForCurrentHole();
 
           // SHOTS RECEIVED
           const shots = getShotsReceived(p.playing_handicap, holeSI);

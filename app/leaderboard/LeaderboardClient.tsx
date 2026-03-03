@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from 'react';
+import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { supabase } from '@/lib/supabaseClient';
 
@@ -46,7 +47,17 @@ export default function LeaderboardTVClient() {
 
   return (
     <div className="mx-auto max-w-screen-lg p-6">
-      <h1 className="text-4xl font-extrabold mb-4">Leaderboard</h1>
+      <div className="flex items-center justify-between mb-4">
+        <h1 className="text-4xl font-extrabold">Leaderboard</h1>
+        {competitionId && (
+          <Link
+            href={`/score?competition_id=${competitionId}`}
+            className="px-4 py-2 bg-blue-600 text-white rounded shadow hover:bg-blue-700 text-base"
+          >
+            Back to Scoring
+          </Link>
+        )}
+      </div>
       <div className="flex flex-col gap-3">
         {rows.map((r, i) => (
           <div key={r.player_id} className="flex items-center justify-between bg-white p-4 rounded shadow text-2xl">
